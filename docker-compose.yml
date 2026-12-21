@@ -603,7 +603,9 @@ services:
       # with the client above (participant-extension keycloak_users.py). Keycloak mails
       # each new account a link to set its own password; locally the mail goes
       # to the mail catcher (mailpit, http://localhost:8025) and nowhere else.
-      DA_KEYCLOAK_USERS_ENABLED: ${DA_KEYCLOAK_USERS_ENABLED:-true}
+      # Off: the worker still reads da-registry's DA tables, until it is rewritten
+      # for the Staff register and the partner realm.
+      DA_KEYCLOAK_USERS_ENABLED: ${DA_KEYCLOAK_USERS_ENABLED:-false}
       DA_KEYCLOAK_ROLES: ${DA_KEYCLOAK_ROLES:-}
       DA_KEYCLOAK_RETRY_SECONDS: ${DA_KEYCLOAK_RETRY_SECONDS:-120}
       # Imports are approved through AWE (two-level) with the service token, so this
@@ -699,7 +701,8 @@ services:
       context: .
       dockerfile: docker/db-seed/Dockerfile
       args:
-        OPENG2P_DATA_REF: ${OPENG2P_DATA_REF:-dc7e7bf69087b4684a3608fdd4bf98100aab77a8}
+        # The db-seed Dockerfile's own pin: the theme script it runs is not in older commits.
+        OPENG2P_DATA_REF: ${OPENG2P_DATA_REF_DB_SEED:-b0ab8efe91384688b037bfd3f411fd420d3da461}
     image: participant-registry-local/db-seed:dev
     container_name: participant-registry-db-seed
     depends_on:
