@@ -1,0 +1,20 @@
+# CI deploy access on STAGING, namespace `participant-registry` only.
+#   sudo /var/lib/rancher/rke2/bin/kubectl --kubeconfig /etc/rancher/rke2/rke2.yaml apply -f participant-registry-staging-rbac.yaml
+# Every staging registry is deployed by one shared account, ServiceAccount live/livestock-ci (Jenkins credential
+# staging-rke2-kubeconfig). This gives that account its rights in our namespace. It creates no account and no token,
+# unlike participant-registry-newdev-rbac.yaml.
+# The rights on Roles and RoleBindings are in oan-helm environments/staging/rbac/registry-deployer-rbac.yaml.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: livestock-ci, namespace: participant-registry}
+rules:
+  # The kinds the openg2p-participant-registry chart installs with the staging values.
+  - apiGroups: ["", "apps", "batch", "networking.k8s.io", "policy", "networking.istio.io"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: livestock-ci, namespace: participant-registry}
+subjects: [{kind: ServiceAccount, name: livestock-ci, namespace: live}]
+roleRef: {kind: Role, name: livestock-ci, apiGroup: rbac.authorization.k8s.io}
